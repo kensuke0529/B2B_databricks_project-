@@ -8,3 +8,15 @@ wheels/
 
 # Virtual environments
 .venv
+
+# dbt artifacts and local DuckDB files
+target/
+dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
+
+# Local environment variables
+.env
+.env.*
+!.env.example

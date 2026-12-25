@@ -1,0 +1,11 @@
+b2b_sales:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: b2b_sales/dev.duckdb
+      threads: 1
+    prod:
+      type: duckdb
+      path: b2b_sales/prod.duckdb
+      threads: 4

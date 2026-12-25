@@ -1,6 +1,6 @@
 # データモデル設計書
 
-## 1. 設計方針（意思決定記録 / ADR）
+## 1. 設計方針
 - **目的**：既存顧客のクロスセル推進（未契約・未提案カテゴリの特定）と、営業施策・アプローチ別の効果測定。
 - **設計ルール**：
   - 進行中・失注データは `fact_sales` に入れず、`fact_sales_activities` で管理する。
@@ -92,7 +92,7 @@ erDiagram
         int proposal_count "提案回数"
         int lost_count "失注回数"
         string category_events "カテゴリ別関与イベント順"
-        string general_events "顧客全般イベント順(GENERAL)"
+        string general_events "顧客全般イベント順(general)"
         string current_branch "現在担当支部"
     }
 ```
