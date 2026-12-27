@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: 顧客テーブル
+    columns:
+      - name: customer_sk
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+        data_tests:
+          - not_null
+  
+  - name: dim_product
+    description: 注文テーブル
+    columns:
+      - name: product_sk
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        data_tests:
+          - not_null
+
+  - name: dim_staff
+    description: スタッフテーブル
+    columns:
+      - name: staff_sk
+        data_tests:
+          - unique
+          - not_null

@@ -1,0 +1,3 @@
+product_id,product_name,category,subcategory,list_price,valid_from,valid_to,is_current
+P1,ビジネスノートPC Pro,PC,ノートPC,100000,2020-01-01,,true
+P2,クラウドグループウェア,SaaS,グループウェア,30000,2020-01-01,,true

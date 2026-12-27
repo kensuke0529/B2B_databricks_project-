@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: mart_customer_crosssale
+    # 顧客と商品の組み合わせがユニークであるかのチェック
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - customer_id
+              - category
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+
+      - name: category
+        tests:
+          - not_null
+
+      - name: is_active_contract
+        tests:
+          - not_null
+          
+      - name: has_open_complaint
+        tests:
+          - not_null

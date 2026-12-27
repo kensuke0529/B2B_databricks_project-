@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: 'Raw inputs loaded from dbt seeds or the Python mock-data generator'
+    schema: bronze
+
+    tables:
+      - name: raw_customers
+        description: '顧客マスタ'
+
+      - name: raw_products
+        description: 'プロダクトマスタ'
+
+      - name: raw_staff
+        description: '担当マスタ（異動あり）'
+
+      - name: raw_sales
+        description: '売上明細'
+
+      - name: raw_sales_activities
+        description: '営業提案＋イベント＋商談メモ'
+
+      - name: raw_support_tickets
+        description: 'ステータス＋サマリー'

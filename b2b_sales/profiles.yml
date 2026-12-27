@@ -3,9 +3,9 @@ b2b_sales:
   outputs:
     dev:
       type: duckdb
-      path: b2b_sales/dev.duckdb
+      path: dev.duckdb
       threads: 1
     prod:
       type: duckdb
-      path: b2b_sales/prod.duckdb
+      path: prod.duckdb
       threads: 4

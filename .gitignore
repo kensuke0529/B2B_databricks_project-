@@ -7,7 +7,11 @@ wheels/
 *.egg-info
 
 # Virtual environments
-.venv
+.venv/
+
+# Python tool caches
+.pytest_cache/
+.ruff_cache/
 
 # dbt artifacts and local DuckDB files
 target/
@@ -16,7 +20,13 @@ logs/
 *.duckdb
 *.duckdb.wal
 
+# Generated mock data
+/data/
+
 # Local environment variables
 .env
 .env.*
 !.env.example
+
+# macOS metadata
+.DS_Store

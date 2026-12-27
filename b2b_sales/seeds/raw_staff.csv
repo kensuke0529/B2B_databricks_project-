@@ -1,0 +1,3 @@
+staff_id,staff_name,department,branch,region,valid_from,valid_to,is_current
+S1,営業太郎,法人営業1部,東京,関東,2020-04-01,2026-10-01,false
+S1,営業太郎,法人営業2部,大阪,関西,2026-10-01,,true
