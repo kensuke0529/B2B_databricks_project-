@@ -1,3 +1,0 @@
-customer_id,customer_name,industry,company_size,valid_from,valid_to,is_current
-A,株式会社A,製造,中堅,2020-01-01,,true
-B,株式会社B,情報通信,中小,2021-04-01,,true

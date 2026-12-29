@@ -25,8 +25,10 @@ erDiagram
 
     dim_customer ||--o{ fct_sales_activities : "customer_sk"
     dim_staff ||--o{ fct_sales_activities : "staff_sk"
-    dim_customer ||--o{ mart_customer_crosssale : "customer_id"
-    stg_support_tickets ||--o{ mart_customer_crosssale : "customer_id"
+    dim_customer ||--o{ mart_account_subcategory : "customer_id"
+    dim_customer ||--o| mart_account_rec : "customer_id"
+    mart_account_rec ||--|{ mart_account_subcategory : "customer_id"
+    stg_support_tickets ||--o{ mart_account_subcategory : "customer_id"
 
     fct_sales {
         string sales_id PK "明細ID"
@@ -100,25 +102,49 @@ erDiagram
         boolean is_current "最新フラグ"
     }
 
-    mart_customer_crosssale {
+    mart_account_subcategory {
         string customer_id PK "顧客ID"
         string customer_name "顧客名"
         string industry "業種"
         string company_size "従業員規模"
         string category PK "商品カテゴリ"
-        boolean is_active_contract "過去3年以内に純売上>0か"
+        string subcategory PK "商品サブカテゴリ"
+        boolean is_purchased_3y "基準日から直近3年に純売上>0か"
         decimal net_sales_3y "直近3年純売上"
         decimal avg_unit_price "平均単価"
         int proposal_count "提案回数"
         int lost_count "失注回数"
-        string category_events "カテゴリ別関与イベント順"
-        string category_memos "カテゴリ別商談メモ"
-        string general_events "顧客全般イベント順(general)"
-        string general_memos "顧客全般商談メモ"
+        string category_activities "カテゴリ別営業活動"
+        string general_activities "顧客全般イベント・活動"
+        boolean has_recent_event "直近1年の対象カテゴリイベント参加"
+        int peer_count "自社を除く同業・同規模顧客数"
+        decimal peer_adoption_rate "peer_count 5以上で算出"
+        decimal cross_sell_score "V1ルールベーススコア"
+        string recommendation_reason "推奨根拠"
+        int rec_rank "顧客内の推奨順位"
         string current_branch "現在担当支部"
         int open_complaint_count "未解決クレーム数"
         boolean has_open_complaint "未解決クレームあり"
         string open_complaint_summary "最新の未解決クレーム概要"
+    }
+
+    mart_account_rec {
+        string customer_id PK "顧客ID・1顧客1行"
+        string customer_name "顧客名"
+        string industry "業種"
+        string company_size "従業員規模"
+        string current_branch "現在担当支部"
+        boolean has_open_complaint "未解決クレームあり"
+        int open_complaint_count "未解決クレーム数"
+        string open_complaint_summary "最新の未解決クレーム概要"
+        boolean has_mfp_pc "複合機・PCのいずれかを購入"
+        boolean has_maintenance_support "保守サポートのいずれかを購入"
+        boolean has_security "セキュリティのいずれかを購入"
+        boolean has_office_supply "オフィス通販のいずれかを購入"
+        string top1_recommended_category "推奨カテゴリ"
+        string top1_recommended_subcategory "推奨サブカテゴリ"
+        decimal top1_cross_sell_score "推奨スコア"
+        string top1_recommendation_reason "推奨根拠"
     }
 ```
 
@@ -132,7 +158,8 @@ erDiagram
 | Dim | `dim_customer` | 顧客マスタの履歴 | `customer_sk` | 業種・規模の変更履歴を保持 |
 | Dim | `dim_product` | 商品マスタの履歴 | `product_sk` | 定価改定・カテゴリ変更履歴を保持 |
 | Dim | `dim_staff` | 営業担当の履歴 | `staff_sk` | 異動による部門・支部変更履歴を保持 |
-| Mart | `mart_customer_crosssale` | 1顧客 × 1商品カテゴリ | `customer_id`, `category` | 顧客属性・営業メモ・未解決クレーム情報を含む。過去3年以内の純売上 > 0 をアクティブと判定。 |
+| Mart | `mart_account_subcategory` | 1顧客 × 1商品カテゴリ × 1サブカテゴリ | `customer_id`, `category`, `subcategory` | 現行カタログの全組み合わせを作り、購入・イベント・同業導入率・スコア・順位を保持。 |
+| Mart | `mart_account_rec` | 1顧客 | `customer_id` | 営業画面・Genie用。大カテゴリ購入フラグ4列と推奨Top 1を保持。 |
 
 ## 4. SK・Dim・Fact・Martの使い分け
 
@@ -148,11 +175,8 @@ erDiagram
 - 成約活動と売上を注文単位で結びたい場合は`linked_order_id`を使えるが、受注明細との多対多・1対多を確認し、注文など共通の粒度へ先に集計する。
 
 ### Cross-sell Mart
-- `mart_customer_crosssale`は**現行顧客 × 現行商品カテゴリ**を全件作り、その後に集計済みの売上・活動をLEFT JOINする。売上や活動がない組み合わせも残るため、未契約・未提案カテゴリを見つけられる。
-- 売上の集計では、Factを`customer_sk`・`product_sk`でDimに結び、履歴の正しい顧客・カテゴリを取得してから`customer_id`・`category`でまとめる。Martの粒度と主キーは`customer_id`＋`category`であり、履歴SKをMartの行キーにはしない。
-- `stg_products.category`と`stg_sales_activities.target_category`は`UPPER(TRIM(...))`で正規化する。カテゴリ別の売上・活動は正規化済みの`category`同士で結合する。
-- `net_sales_3y`は直近3年の`amount`合計（キャンセルはマイナス）。`is_active_contract`は`net_sales_3y > 0`。`avg_unit_price`は数量加重で、`sum(unit_price * quantity) / sum(quantity)`。数量合計が0ならNULL。
-- 活動指標は現在、活動日による期間制限をせず全履歴を対象にする。`proposal_count`は`event_type = '個別提案'`、`lost_count`は`outcome = 'LOST'`を数える。カテゴリ別活動は`target_category`で集計し、`GENERAL`活動は顧客単位に集約して各カテゴリ行に付与する。
-- `customer_name`・`industry`・`company_size`は現行顧客Dimから取得する。`category_memos`と`general_memos`は活動Factの商談メモを時系列に集約する。
-- `open_complaint_count`は`category = 'クレーム'`かつ`ticket_status = 'OPEN'`のチケット数。`has_open_complaint`が真なら、下流の決定論ゲートで提案価格をブロックできる。`open_complaint_summary`は作成日時が最新の未解決クレーム概要。Mart自体は価格を計算しない。
-- `current_branch`は顧客に対する担当者割当データがないため、最新活動の担当者の現行`dim_staff.branch`を代替値としている。担当者割当を正確に出すには、顧客と担当者の現行関係を別途管理する必要がある。
+- `mart_account_subcategory`は**現行顧客 × 現行商品カテゴリ × サブカテゴリ**を全件作り、その粒度で直近3年間の購入実績を集計する。購入のない組み合わせも残す。基準日は`var('as_of_date', '2026-12-25')`で指定する。
+- 購入判定は`is_purchased_3y`に保持し、契約状態を表す別名へ置き換えない。イベント参加は直近1年間の`イベント`・`ATTENDED`かつ対象カテゴリ一致のみで判定し、`GENERAL`は含めない。
+- 比較導入率は対象顧客自身を除く同業種・同規模・同カテゴリ・同サブカテゴリの顧客で算出する。比較対象が5社未満の場合も行を残し、導入率をNULLにする。
+- 購入済みまたは未解決クレームありの場合のスコアは0。それ以外はイベント参加にV1仮置きの1.0点、比較対象5社以上の場合に導入率×0.5点を加算する。正のスコアだけ顧客内順位を付け、スコア・導入率・カテゴリ・サブカテゴリの順に決定する。
+- `mart_account_rec`は1顧客1行とし、大カテゴリ購入フラグは各カテゴリのサブカテゴリを1つでも購入していればtrue。`rec_rank = 1`の推奨だけを表示し、未解決クレーム顧客には推奨を表示しない。

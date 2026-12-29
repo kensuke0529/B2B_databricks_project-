@@ -1,27 +1,65 @@
 version: 2
 
 models:
-  - name: mart_customer_crosssale
-    # 顧客と商品の組み合わせがユニークであるかのチェック
+  - name: mart_account_rec
+    description: 営業画面・Genie向けの1顧客1行アカウントマート。
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - customer_id
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+      - name: has_mfp_pc
+        description: 複合機・PCカテゴリのサブカテゴリのうち1つでも直近3年に購入があればtrue。
+        tests:
+          - not_null
+      - name: has_maintenance_support
+        description: 保守サポートカテゴリのサブカテゴリのうち1つでも直近3年に購入があればtrue。
+        tests:
+          - not_null
+      - name: has_security
+        description: セキュリティカテゴリのサブカテゴリのうち1つでも直近3年に購入があればtrue。
+        tests:
+          - not_null
+      - name: has_office_supply
+        description: オフィス通販カテゴリのサブカテゴリのうち1つでも直近3年に購入があればtrue。
+        tests:
+          - not_null
+      - name: has_open_complaint
+        tests:
+          - not_null
+      - name: open_complaint_count
+        tests:
+          - not_null
+
+  - name: mart_account_subcategory
+    description: 1顧客・カテゴリ・サブカテゴリごとの購入・イベント・同業導入率とクロスセル判定。
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
               - customer_id
               - category
+              - subcategory
     columns:
       - name: customer_id
         tests:
           - not_null
-
       - name: category
         tests:
           - not_null
-
-      - name: is_active_contract
+      - name: subcategory
         tests:
           - not_null
-          
-      - name: has_open_complaint
+      - name: is_purchased_3y
+        tests:
+          - not_null
+      - name: has_recent_event
+        tests:
+          - not_null
+      - name: cross_sell_score
         tests:
           - not_null

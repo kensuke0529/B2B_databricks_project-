@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: bronze
-    description: 'Raw inputs loaded from dbt seeds or the Python mock-data generator'
+    description: 'Raw inputs loaded by the Python mock-data generator or an external Databricks ingestion process'
     schema: bronze
 
     tables:

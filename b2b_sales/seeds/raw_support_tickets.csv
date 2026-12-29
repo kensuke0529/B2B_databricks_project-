@@ -1,3 +1,0 @@
-ticket_id,customer_id,created_at,category,ticket_status,summary_text
-T1,A,2026-10-03,クレーム,OPEN,未解決の問い合わせ
-T2,B,2026-10-05,問い合わせ,CLOSED,対応済みの問い合わせ

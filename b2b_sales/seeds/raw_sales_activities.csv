@@ -1,5 +1,0 @@
-activity_id,customer_id,staff_id,target_category,event_type,activity_date,branch,outcome,linked_order_id,memo_text
-E1,A,S1,PC,個別提案,2026-09-01,東京,WON,O1,更新タイミングで提案し成約
-E2,A,S1,SaaS,個別提案,2026-11-01,大阪,LOST,,予算の都合で見送り
-E3,A,S1,SaaS,イベント,2026-11-15,大阪,ATTENDED,,展示会で製品を紹介
-E4,A,S1,GENERAL,イベント,2026-12-01,大阪,ATTENDED,,業界イベントに参加
